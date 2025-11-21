@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A4 Paper Animated Page-Flip Effect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #e0f7fa; 
+      --accent: #2c3e50; 
+    }
+
+    /* 🗑️ REMOVED SCROLLING: Restored clean, centered 3D view */
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: linear-gradient(135deg, #f8faff, #e3f2fd);
+      display: flex;
+      justify-content: center;
+      align-items: center; /* Center the single paper */
+      perspective: 1200px;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden; /* No scrolling */
+      padding: 0;
+    }
+    
+    /* Outer container for the paper and falling elements */
+    .paper-wrapper {
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(10deg) rotateY(-15deg); 
+        transition: transform 0.8s ease, box-shadow 0.5s ease;
+        max-width: 800px;
+        max-height: 90vh;
+        z-index: 1;
+        /* Ensures only one paper is displayed at the centered location */
+        margin: 0; 
+    }
+
+    .paper-wrapper:hover {
+      transform: rotateX(0deg) rotateY(0deg);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Paper Setup: Animated Background Theme (Base Class) */
+    .paper {
+      background: linear-gradient(45deg, #e0f7fa, #fff3e0, #f8bbd0, #e0f7fa);
+      background-size: 400% 400%;
+      animation: gradient-shift 15s ease infinite; 
+      
+      border-radius: 8px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      padding: 30px;
+      align-items: flex-start;
+      justify-content: space-between;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      width: 740px; 
+      height: 90vh; 
+      transition: all 0.5s ease-in-out; /* Smooth transition for theme change */
+    }
+
+    /* 🎨 Theme for the Second Paper */
+    .paper-two-theme {
+        background: linear-gradient(45deg, #e3f2fd, #bbdefb, #e0f7fa, #e3f2fd);
+        background-size: 400% 400%;
+        animation: gradient-shift 18s ease infinite; 
+    }
+
+    /* Typing Area: Base Style */
+    .typing-container {
+      width: 100%; 
+      height: 100%;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.6;
+      overflow: hidden; /* Content must be hidden to prevent scrolling */
+      white-space: pre-wrap;
+      box-sizing: border-box;
+      text-align: justify;
+      padding-bottom: 20px;
+      
+      /* Colorful Text Theme */
+      background: -webkit-linear-gradient(45deg, #ff0073, #ffdd00, #00fff2, #007bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); 
+      transition: opacity 0.4s ease-in-out; /* For fade effect */
+    }
+    
+    /* Font Style for Second Paper's text */
+    .paper-two-theme .typing-container {
+        font-weight: 400; 
+        font-size: 17px; 
+        line-height: 1.8; 
+    }
+
+    /* Transition classes for the page-flip effect */
+    .content-fade-out {
+        opacity: 0 !important;
+    }
+    .content-hidden {
+        display: none !important;
+    }
+    
+    /* Button Style */
+    #pageButton {
+        display: block;
+        align-self: flex-end; 
+        padding: 10px 20px;
+        font-size: 18px;
+        font-weight: 600;
+        color: white;
+        background-color: var(--accent);
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.1s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        z-index: 20; 
+    }
+
+    #pageButton:hover {
+        background-color: #34495e;
+    }
+    #pageButton:active {
+        transform: scale(0.98);
+    }
+    
+    /* Animation Keyframes and Sparkle CSS remain unchanged */
+    @keyframes gradient-shift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .falling-element {
+        position: absolute;
+        top: -10px; font-size: 14px; opacity: 0.6; pointer-events: none; z-index: 10;
+        color: #ffd700; text-shadow: 0 0 5px #ffd700; animation-name: fall; 
+    }
+
+    @keyframes fall {
+        to { transform: translateY(calc(100vh + 50px)) rotateZ(var(--rotation, 0deg)); opacity: 0; }
+    }
+
+    /* Print setup */
+    @media print {
+      html, body { background: #fff; }
+      .paper-wrapper { width: 210mm; height: 297mm; box-shadow: none; transform: none; overflow: hidden; }
+      .paper { padding: 20mm; border: none; background: white; animation: none; }
+      .typing-container { color: black !important; background: none !important; -webkit-text-fill-color: black !important; text-shadow: none !important; }
+      .falling-element { display: none; }
+      #pageButton { display: none; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  
+<div class="paper-wrapper" id="paperWrapper">
+    <div class="paper" id="mainPaper">
+        <div class="typing-container" id="typingContainer"></div>
+      
+      <button id="pageButton">Click Next to Read More &gt;</button>
+    </div>
+    
+    <div class="falling-elements-container" id="fallingElementsContainer"></div>
+  </div>
+
+
+  <script>
+    // 📄 CONTENT DEFINITIONS
+    const textPage1 = `Happy Birthday, Sonu baby. Every moment with you feels like a gift. Your love, your care, and your presence make my world better. I love you with all my heart ❤️Sonu..🎁
+
+Hi Sonu🫰 alias Sowmya😹 ela unnav birthday girl Ippudu e msg chusi entha happy ga unnavo motham chadhivaka kuda nuv anthey happy undali untav kadha ha untav anukuntunna inka slow ga mana story loki velthey! Ento anukunna sonu kani nitho matladakunda undatam ante chala kastame sonu nen few months back nitho matladam Stop cheyali inka nitho matladakudadu anukunna inka konni days lo ma intlo vallu Edo oka match chusthey ame number thiskoni ametho matladithey inka ninu marchipotha anukunna but okka vella adhi jarigi na nitho matladakunda undalenu anipisthundhi I'm fully adected to you sonu.`;
+    
+    const textPage2 = `Chusava emotions ni share cheskovu eppudu antuntav Eroju ela open aypothunnano😊 normal ga naku nitho anni chepali anipisthundhi sonu kani avvi anni Cheppi niku hopes penchi edipinchakudadu anni every time nen agipothunna recent time lo meet aynapudu chudu ela nannu pattukoni edichavo nen ekkada ni face chusthano anni nannu gattiga pattukoni edusthunnav ah tym lo ninnu chusthu lyt smile isthhuna gani Lopala mathram rakarakaluga unnindhi andhuke ah day ne kanilanu kuda thuduvaledhu but last ki na valla vachina ah kanilanu okkasari touch cheyalanipichindhi andhuke ne hairs dhaggara water unte ala pattukoni chusa. Ila nuv na valla edusthavane nen edhi niku cheppanu chalasarlu feeling express cheyav feeling express cheyav ana pathisari badhaga undedhi arey papam kadha na valla chala badha padundhi anukunnevadini na life lo chala problems unnay sonu andhuke ninnu ila vadilesthunna thappa lekapothe ni kosam fight chese vadni na life loki vacchi nuv kastapadakudadu ane silent ga unna anthey thappa ninu vadilinchukundam ani kadu. But anyway mana life lo oka best velthundhi ante dhani kanna better best vasthundhi and you deserve better than me so don't think about me too much ok na.`;
+
+    // The variable name has been fixed from 'textpage3' to 'textPage3' for consistency, but the content is the same.
+    const textPage3 = `Please focus on your dreams and goals. Ne life lo nuv anukunnavi anni sadhinchali🙌 future lo nen help kosam ne dhaggara ku Vastha appudu nuv naku help chese position lo undali ani anukuntunna. Help chesthav kadha🤌 ha chesthav le naku gani help cheyakapothe me intiki robbery ki Vastha chudu😂. Ok then once again.
+
+Happy Birthday, my Bujjulu!😘
+You deserve every bit of happiness in the world. This year, I hope you grow stronger, wiser, and more confident in yourself. No matter how tough life gets, remember, you have the power to rise above everything. Keep believing, keep growing, and keep shining your best days are coming! ✨✨❤️
+
+Alright then, signing off with lots of love ur's Suni 😘
+😘💕`;
+    
+    const paper = document.getElementById("mainPaper");
+    const typingContainer = document.getElementById("typingContainer");
+    const button = document.getElementById("pageButton");
+    // 🐞 CORRECTION 1: Typing speed increased (120ms -> 60ms)
+    const typingSpeed = 30; 
+    
+    let currentPage = 1;
+
+    // ----------------------------------------------------
+    // 📄 CORE TYPING FUNCTION
+    // ----------------------------------------------------
+    function type(content, containerElement, callback) {
+        containerElement.textContent = ""; 
+        containerElement.classList.remove('content-fade-out');
+        
+        let localIndex = 0;
+        function typingLoop() {
+            if (localIndex < content.length) {
+                containerElement.textContent += content.charAt(localIndex); 
+                localIndex++;
+                setTimeout(typingLoop, typingSpeed); 
+            } else if (callback) {
+                callback();
+            }
+        }
+        typingLoop();
+    }
+    
+    // ----------------------------------------------------
+    // 🔄 PAGE SWITCH LOGIC (Updated for 3 pages)
+    // ----------------------------------------------------
+    function switchPage() {
+        button.disabled = true;
+        typingContainer.classList.add('content-fade-out');
+
+        setTimeout(() => {
+            let nextContent;
+            let nextThemeClass;
+            let nextButtonText;
+            let nextPageIndex;
+
+            if (currentPage === 1) {
+                // Go from Page 1 to Page 2
+                nextContent = textPage2;
+                nextThemeClass = 'paper-two-theme';
+                nextButtonText = 'Go to Page 3 (Birthday Wish) >';
+                nextPageIndex = 2;
+            } else if (currentPage === 2) {
+                // Go from Page 2 to Page 3
+                nextContent = textPage3;
+                nextThemeClass = 'paper-two-theme birthday-theme'; // Added temporary class for styling Page 3 if needed
+                nextButtonText = 'Start Over (Back to Page 1)';
+                nextPageIndex = 3;
+            } else {
+                // 🐞 CORRECTION 2: Go from Page 3 back to Page 1
+                nextContent = textPage1;
+                nextThemeClass = ''; 
+                nextButtonText = 'Click Next to Read More >';
+                nextPageIndex = 1;
+            }
+            
+            // Apply theme changes
+            paper.classList.remove('paper-two-theme');
+            paper.classList.remove('birthday-theme'); // Ensure third page theme resets
+            if (nextThemeClass) {
+                // Apply the theme for the next page
+                nextThemeClass.split(' ').forEach(cls => paper.classList.add(cls));
+            }
+            
+            // Start typing new content
+            type(nextContent, typingContainer, () => {
+                button.disabled = false;
+                button.textContent = nextButtonText;
+                currentPage = nextPageIndex;
+            });
+            
+        }, 500); // Wait for fade-out transition
+    }
+    
+    button.addEventListener('click', switchPage);
+
+
+    // ----------------------------------------------------
+    // ✨ SPARKLES/FALLING ELEMENTS LOGIC (unchanged)
+    // ----------------------------------------------------
+    const fallingElementsContainer = document.getElementById('fallingElementsContainer');
+    const symbols = ['❤️', '✨', '🎂', '😘'];
+
+    function createFallingElement(container) {
+        const element = document.createElement('div');
+        element.classList.add('falling-element');
+        element.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+        const wrapperWidth = container.offsetWidth;
+        element.style.left = `${Math.random() * wrapperWidth}px`;
+        
+        const duration = Math.random() * 8 + 6; 
+        const delay = Math.random() * -8; 
+        const rotation = Math.random() * 360; 
+        
+        element.style.setProperty('--rotation', `${rotation}deg`);
+        element.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+        
+        container.appendChild(element);
+
+        if (container.children.length > 50) {
+            container.removeChild(container.children[0]);
+        }
+    }
+
+    function startFallingElements() {
+        setInterval(() => createFallingElement(fallingElementsContainer), 250);
+    }
+
+    // ----------------------------------------------------
+    // 🚀 INITIAL LOAD
+    // ----------------------------------------------------
+    window.onload = () => {
+        button.disabled = true; 
+        type(textPage1, typingContainer, () => {
+            button.disabled = false;
+        });
+        startFallingElements(); 
+    };
+  </script>
+
+</body>
+</html>
